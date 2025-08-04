@@ -3,6 +3,7 @@ export interface User {
   email: string;
   name: string;
   role: 'lender' | 'borrower';
+  currentRole: 'lender' | 'borrower'; // Track which role is currently active
   createdAt: Date;
   profileImage?: string;
 }
@@ -28,6 +29,15 @@ export interface CreditTransaction {
   dueDate?: Date;
   customDueDate?: Date; // For lender reference only
   status: 'pending' | 'repaid' | 'overdue';
+  isInstallment: boolean;
+  monthlyAmount?: number;
+  totalInstallments?: number;
+  paidInstallments?: number;
+  // Group credit fields
+  isGroupCredit?: boolean;
+  groupName?: string;
+  groupId?: string;
+  groupMembers?: string[]; // Array of friend IDs in the group
   createdAt: Date;
   updatedAt: Date;
 }
@@ -49,5 +59,6 @@ export interface DashboardStats {
   totalCreditRepaid: number;
   pendingAmount: number;
   activeFriends: number;
+  monthlyPendingAmount: number;
   recentTransactions: CreditTransaction[];
 } 

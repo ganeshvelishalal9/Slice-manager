@@ -1,16 +1,15 @@
 import React, { useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
-import { Eye, EyeOff, CreditCard, Users } from 'lucide-react';
+import { CreditCard, Eye, EyeOff, LogIn, UserPlus } from 'lucide-react';
 
 export default function Login() {
   const [isLogin, setIsLogin] = useState(true);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
-  const [role, setRole] = useState<'lender' | 'borrower'>('lender');
   const [showPassword, setShowPassword] = useState(false);
-  const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
 
   const { login, signup } = useAuth();
 
@@ -23,10 +22,13 @@ export default function Login() {
       if (isLogin) {
         await login(email, password);
       } else {
-        await signup(email, password, name, role);
+        if (!name.trim()) {
+          throw new Error('Name is required');
+        }
+        await signup(email, password, name);
       }
     } catch (error: any) {
-      setError(error.message);
+      setError(error.message || 'An error occurred');
     } finally {
       setLoading(false);
     }
@@ -34,23 +36,23 @@ export default function Login() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-primary-50 to-primary-100 flex items-center justify-center p-4">
-      <div className="max-w-md w-full">
+      <div className="max-w-md w-full mx-4">
         <div className="card">
           <div className="text-center mb-8">
             <div className="flex items-center justify-center mb-4">
               <CreditCard className="h-12 w-12 text-primary-600" />
             </div>
-            <h1 className="text-3xl font-bold text-gray-900 mb-2">
+            <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-2">
               Slice Credit Manager
             </h1>
             <p className="text-gray-600">
-              {isLogin ? 'Welcome back!' : 'Create your account'}
+              {isLogin ? 'Welcome back! Please sign in to your account.' : 'Create your account to get started.'}
             </p>
           </div>
 
           {error && (
-            <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg text-red-700 text-sm">
-              {error}
+            <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg">
+              <p className="text-red-600 text-sm">{error}</p>
             </div>
           )}
 
@@ -66,6 +68,7 @@ export default function Login() {
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   className="input-field"
+                  placeholder="Enter your full name"
                   required={!isLogin}
                 />
               </div>
@@ -73,7 +76,7 @@ export default function Login() {
 
             <div>
               <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1">
-                Email
+                Email Address
               </label>
               <input
                 id="email"
@@ -81,6 +84,7 @@ export default function Login() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 className="input-field"
+                placeholder="Enter your email"
                 required
               />
             </div>
@@ -96,70 +100,64 @@ export default function Login() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   className="input-field pr-10"
+                  placeholder="Enter your password"
                   required
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                  className="absolute inset-y-0 right-0 pr-3 flex items-center"
                 >
-                  {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+                  {showPassword ? (
+                    <EyeOff className="h-5 w-5 text-gray-400" />
+                  ) : (
+                    <Eye className="h-5 w-5 text-gray-400" />
+                  )}
                 </button>
               </div>
             </div>
 
-            {!isLogin && (
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  I am a...
-                </label>
-                <div className="grid grid-cols-2 gap-3">
-                  <button
-                    type="button"
-                    onClick={() => setRole('lender')}
-                    className={`p-3 rounded-lg border-2 transition-colors ${
-                      role === 'lender'
-                        ? 'border-primary-500 bg-primary-50 text-primary-700'
-                        : 'border-gray-200 hover:border-gray-300'
-                    }`}
-                  >
-                    <CreditCard className="h-6 w-6 mx-auto mb-2" />
-                    <span className="text-sm font-medium">Lender</span>
-                    <span className="text-xs text-gray-500 block">I share credit</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setRole('borrower')}
-                    className={`p-3 rounded-lg border-2 transition-colors ${
-                      role === 'borrower'
-                        ? 'border-primary-500 bg-primary-50 text-primary-700'
-                        : 'border-gray-200 hover:border-gray-300'
-                    }`}
-                  >
-                    <Users className="h-6 w-6 mx-auto mb-2" />
-                    <span className="text-sm font-medium">Borrower</span>
-                    <span className="text-xs text-gray-500 block">I receive credit</span>
-                  </button>
-                </div>
-              </div>
-            )}
-
             <button
               type="submit"
               disabled={loading}
-              className="btn-primary w-full disabled:opacity-50 disabled:cursor-not-allowed"
+              className="btn-primary w-full flex items-center justify-center"
             >
-              {loading ? 'Loading...' : (isLogin ? 'Sign In' : 'Create Account')}
+              {loading ? (
+                <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
+              ) : (
+                <>
+                  {isLogin ? (
+                    <>
+                      <LogIn className="h-5 w-5 mr-2" />
+                      Sign In
+                    </>
+                  ) : (
+                    <>
+                      <UserPlus className="h-5 w-5 mr-2" />
+                      Create Account
+                    </>
+                  )}
+                </>
+              )}
             </button>
           </form>
 
           <div className="mt-6 text-center">
-            <button
-              onClick={() => setIsLogin(!isLogin)}
-              className="text-primary-600 hover:text-primary-700 text-sm font-medium"
-            >
-              {isLogin ? "Don't have an account? Sign up" : 'Already have an account? Sign in'}
-            </button>
+            <p className="text-gray-600">
+              {isLogin ? "Don't have an account? " : "Already have an account? "}
+              <button
+                onClick={() => {
+                  setIsLogin(!isLogin);
+                  setError('');
+                  setEmail('');
+                  setPassword('');
+                  setName('');
+                }}
+                className="text-primary-600 hover:text-primary-700 font-medium"
+              >
+                {isLogin ? 'Sign up' : 'Sign in'}
+              </button>
+            </p>
           </div>
         </div>
       </div>

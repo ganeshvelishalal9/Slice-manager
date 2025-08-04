@@ -5,13 +5,13 @@ import { getAnalytics } from 'firebase/analytics';
 
 // Your web app's Firebase configuration
 const firebaseConfig = {
-  apiKey: process.env.REACT_APP_FIREBASE_API_KEY,
-  authDomain: process.env.REACT_APP_FIREBASE_AUTH_DOMAIN,
-  projectId: process.env.REACT_APP_FIREBASE_PROJECT_ID,
-  storageBucket: process.env.REACT_APP_FIREBASE_STORAGE_BUCKET,
-  messagingSenderId: process.env.REACT_APP_FIREBASE_MESSAGING_SENDER_ID,
-  appId: process.env.REACT_APP_FIREBASE_APP_ID,
-  measurementId: process.env.REACT_APP_FIREBASE_MEASUREMENT_ID
+  apiKey: "AIzaSyARLLelWa_rv2ydea3ZYBBEfUzmxJSdiD4",
+  authDomain: "slice-f6d92.firebaseapp.com",
+  projectId: "slice-f6d92",
+  storageBucket: "slice-f6d92.firebasestorage.app",
+  messagingSenderId: "817645471992",
+  appId: "1:817645471992:web:2d01881ed3e7dd6d7f530d",
+  measurementId: "G-0RTM1011T9"
 };
 
 // Initialize Firebase

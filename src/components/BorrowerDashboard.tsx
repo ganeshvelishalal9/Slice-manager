@@ -4,7 +4,6 @@ import {
   CreditCard, 
   TrendingDown, 
   AlertCircle,
-  LogOut,
   CheckCircle,
   Calendar,
   ChevronDown
@@ -22,19 +21,18 @@ import {
   doc
 } from 'firebase/firestore';
 
-export default function BorrowerDashboard() {
-  const { currentUser, logout } = useAuth();
+interface BorrowerDashboardProps {
+  selectedMonth: number;
+  selectedYear: number;
+}
+
+export default function BorrowerDashboard({ selectedMonth, selectedYear }: BorrowerDashboardProps) {
+  const { currentUser } = useAuth();
   const [transactions, setTransactions] = useState<CreditTransaction[]>([]);
   const [repayments, setRepayments] = useState<Repayment[]>([]);
   const [loading, setLoading] = useState(true);
   const [showRepaymentModal, setShowRepaymentModal] = useState(false);
   const [selectedTransaction, setSelectedTransaction] = useState<CreditTransaction | null>(null);
-  
-  // Month and Year dropdown state
-  const [selectedMonth, setSelectedMonth] = useState(new Date().getMonth());
-  const [selectedYear, setSelectedYear] = useState(new Date().getFullYear());
-  const [showMonthDropdown, setShowMonthDropdown] = useState(false);
-  const [showYearDropdown, setShowYearDropdown] = useState(false);
 
   // Generate month and year options
   const months = [
@@ -42,8 +40,7 @@ export default function BorrowerDashboard() {
     'July', 'August', 'September', 'October', 'November', 'December'
   ];
 
-  const currentYear = new Date().getFullYear();
-  const years = Array.from({ length: 5 }, (_, i) => currentYear - 2 + i);
+
 
   // Filter transactions based on selected month and year
   const filteredTransactions = transactions.filter(transaction => {
@@ -69,21 +66,7 @@ export default function BorrowerDashboard() {
     return daysUntilDue >= 0 && daysUntilDue <= 7;
   });
 
-  // Close dropdowns when clicking outside
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      const target = event.target as Element;
-      if (!target.closest('.dropdown-container')) {
-        setShowMonthDropdown(false);
-        setShowYearDropdown(false);
-      }
-    };
 
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-    };
-  }, []);
 
 
 
@@ -149,124 +132,28 @@ export default function BorrowerDashboard() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Header */}
-      <header className="bg-white shadow-sm border-b">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center h-16">
-            <div className="flex items-center">
-              <CreditCard className="h-8 w-8 text-primary-600 mr-3" />
-              <h1 className="text-xl font-semibold text-gray-900">Slice Credit Manager</h1>
-            </div>
-            
-            {/* Month and Year Dropdowns */}
-            <div className="flex items-center space-x-4">
-              <div className="flex items-center space-x-2">
-                <span className="text-sm text-gray-600">Filter by:</span>
-                
-                {/* Month Dropdown */}
-                <div className="relative dropdown-container">
-                  <button
-                    onClick={() => setShowMonthDropdown(!showMonthDropdown)}
-                    className="flex items-center space-x-1 px-3 py-1.5 text-sm bg-gray-100 hover:bg-gray-200 rounded-md border border-gray-300"
-                  >
-                    <span>{months[selectedMonth]}</span>
-                    <ChevronDown size={14} className="text-gray-500" />
-                  </button>
-                  
-                  {showMonthDropdown && (
-                    <div className="absolute top-full left-0 mt-1 w-32 bg-white border border-gray-300 rounded-md shadow-lg z-10 max-h-48 overflow-y-auto">
-                      {months.map((month, index) => (
-                        <button
-                          key={month}
-                          onClick={() => {
-                            setSelectedMonth(index);
-                            setShowMonthDropdown(false);
-                          }}
-                          className={`w-full text-left px-3 py-2 text-sm hover:bg-gray-100 ${
-                            selectedMonth === index ? 'bg-primary-50 text-primary-700' : 'text-gray-700'
-                          }`}
-                        >
-                          {month}
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                </div>
-
-                {/* Year Dropdown */}
-                <div className="relative dropdown-container">
-                  <button
-                    onClick={() => setShowYearDropdown(!showYearDropdown)}
-                    className="flex items-center space-x-1 px-3 py-1.5 text-sm bg-gray-100 hover:bg-gray-200 rounded-md border border-gray-300"
-                  >
-                    <span>{selectedYear}</span>
-                    <ChevronDown size={14} className="text-gray-500" />
-                  </button>
-                  
-                  {showYearDropdown && (
-                    <div className="absolute top-full left-0 mt-1 w-20 bg-white border border-gray-300 rounded-md shadow-lg z-10 max-h-48 overflow-y-auto">
-                      {years.map((year) => (
-                        <button
-                          key={year}
-                          onClick={() => {
-                            setSelectedYear(year);
-                            setShowYearDropdown(false);
-                          }}
-                          className={`w-full text-left px-3 py-2 text-sm hover:bg-gray-100 ${
-                            selectedYear === year ? 'bg-primary-50 text-primary-700' : 'text-gray-700'
-                          }`}
-                        >
-                          {year}
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              <div className="flex items-center space-x-4">
-                <span className="text-sm text-gray-600">Welcome, {currentUser?.name}</span>
-                <button
-                  onClick={logout}
-                  className="flex items-center text-gray-600 hover:text-gray-900"
-                >
-                  <LogOut size={16} className="mr-1" />
-                  Logout
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </header>
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="py-8">
         {/* Current Filter Indicator */}
         <div className="mb-6 p-4 bg-blue-50 border border-blue-200 rounded-lg">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-2">
-              <Calendar className="h-5 w-5 text-blue-600" />
-              <span className="text-sm font-medium text-blue-800">
-                Showing data for {months[selectedMonth]} {selectedYear}
-              </span>
-              <span className="text-sm text-blue-600">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between space-y-3 sm:space-y-0">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center space-y-1 sm:space-y-0 sm:space-x-2">
+              <div className="flex items-center space-x-2">
+                <Calendar className="h-5 w-5 text-blue-600" />
+                <span className="text-sm font-medium text-blue-800">
+                  Showing data for {months[selectedMonth]} {selectedYear}
+                </span>
+              </div>
+              <span className="text-sm text-blue-600 sm:ml-2">
                 ({filteredTransactions.length} transaction{filteredTransactions.length !== 1 ? 's' : ''})
               </span>
             </div>
-            <button
-              onClick={() => {
-                setSelectedMonth(new Date().getMonth());
-                setSelectedYear(new Date().getFullYear());
-              }}
-              className="text-sm text-blue-600 hover:text-blue-800 font-medium"
-            >
-              Reset to Current Month
-            </button>
+
           </div>
         </div>
 
         {/* Stats Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-8">
           <div className="card">
             <div className="flex items-center">
               <div className="p-2 bg-primary-100 rounded-lg">
@@ -274,7 +161,7 @@ export default function BorrowerDashboard() {
               </div>
               <div className="ml-4">
                 <p className="text-sm font-medium text-gray-600">Total Received</p>
-                <p className="text-2xl font-bold text-gray-900">₹{totalReceived.toLocaleString()}</p>
+                <p className="text-xl sm:text-2xl font-bold text-gray-900">₹{totalReceived.toLocaleString()}</p>
               </div>
             </div>
           </div>
@@ -286,7 +173,7 @@ export default function BorrowerDashboard() {
               </div>
               <div className="ml-4">
                 <p className="text-sm font-medium text-gray-600">Total Repaid</p>
-                <p className="text-2xl font-bold text-gray-900">₹{totalRepaid.toLocaleString()}</p>
+                <p className="text-xl sm:text-2xl font-bold text-gray-900">₹{totalRepaid.toLocaleString()}</p>
               </div>
             </div>
           </div>
@@ -298,7 +185,7 @@ export default function BorrowerDashboard() {
               </div>
               <div className="ml-4">
                 <p className="text-sm font-medium text-gray-600">Pending</p>
-                <p className="text-2xl font-bold text-gray-900">₹{pendingAmount.toLocaleString()}</p>
+                <p className="text-xl sm:text-2xl font-bold text-gray-900">₹{pendingAmount.toLocaleString()}</p>
               </div>
             </div>
           </div>
@@ -310,7 +197,7 @@ export default function BorrowerDashboard() {
               </div>
               <div className="ml-4">
                 <p className="text-sm font-medium text-gray-600">Overdue</p>
-                <p className="text-2xl font-bold text-gray-900">{overdueTransactions.length}</p>
+                <p className="text-xl sm:text-2xl font-bold text-gray-900">{overdueTransactions.length}</p>
               </div>
             </div>
           </div>
@@ -332,23 +219,23 @@ export default function BorrowerDashboard() {
                 const dueDate = transaction.dueDate ? new Date(transaction.dueDate) : new Date();
                 const daysUntilDue = Math.ceil((dueDate.getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24));
                 return (
-                  <div key={transaction.id} className="flex justify-between items-center p-3 bg-warning-100 rounded-lg">
-                    <div>
+                  <div key={transaction.id} className="flex flex-col sm:flex-row justify-between items-start sm:items-center p-3 bg-warning-100 rounded-lg space-y-2 sm:space-y-0">
+                    <div className="w-full sm:w-auto">
                       <p className="font-medium text-warning-900">{transaction.description}</p>
                       <p className="text-sm text-warning-700">
                         Due: {dueDate.toLocaleDateString()} ({daysUntilDue === 0 ? 'Today' : `${daysUntilDue} days`})
                       </p>
                     </div>
-                    <div className="text-right">
+                    <div className="text-left sm:text-right w-full sm:w-auto">
                       <p className="font-bold text-warning-900">₹{transaction.amount.toLocaleString()}</p>
                       <button
                         onClick={() => {
                           setSelectedTransaction(transaction);
                           setShowRepaymentModal(true);
                         }}
-                        className="btn-primary text-sm mt-1"
+                        className="btn-primary text-sm mt-1 w-full sm:w-auto"
                       >
-                        Pay Now
+                        Make Payment
                       </button>
                     </div>
                   </div>
@@ -360,7 +247,7 @@ export default function BorrowerDashboard() {
 
         {/* Transaction Breakdown */}
         <div className="card">
-          <div className="flex justify-between items-center mb-6">
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 space-y-3 sm:space-y-0">
             <h2 className="text-lg font-semibold text-gray-900">Credit Transactions</h2>
             {pendingAmount > 0 && (
               <button
@@ -371,7 +258,7 @@ export default function BorrowerDashboard() {
                     setShowRepaymentModal(true);
                   }
                 }}
-                className="btn-primary"
+                className="btn-primary w-full sm:w-auto"
               >
                 Record Repayment
               </button>
@@ -393,9 +280,9 @@ export default function BorrowerDashboard() {
 
                 return (
                   <div key={transaction.id} className="border border-gray-200 rounded-lg p-4">
-                    <div className="flex justify-between items-start mb-3">
-                      <div>
-                        <h3 className="font-medium text-gray-900">{transaction.description}</h3>
+                    <div className="flex flex-col sm:flex-row justify-between items-start sm:items-start mb-3 space-y-3 sm:space-y-0">
+                      <div className="flex-1 min-w-0">
+                        <h3 className="font-medium text-gray-900 truncate">{transaction.description}</h3>
                         <p className="text-sm text-gray-500">
                           Received on {transaction.date instanceof Date ? transaction.date.toLocaleDateString() : new Date(transaction.date).toLocaleDateString()}
                         </p>
@@ -403,13 +290,13 @@ export default function BorrowerDashboard() {
                           <p className={`text-sm flex items-center mt-1 ${
                             isOverdue ? 'text-red-600' : 'text-gray-500'
                           }`}>
-                            <Calendar size={14} className="mr-1" />
+                            <Calendar size={14} className="mr-1 flex-shrink-0" />
                                                          Due: {transaction.dueDate instanceof Date ? transaction.dueDate.toLocaleDateString() : new Date(transaction.dueDate).toLocaleDateString()}
                             {isOverdue && <span className="ml-2 text-red-600">(Overdue)</span>}
                           </p>
                         )}
                       </div>
-                      <div className="text-right">
+                      <div className="text-left sm:text-right w-full sm:w-auto">
                         <p className="text-lg font-bold text-gray-900">₹{transaction.amount.toLocaleString()}</p>
                         <span className={`inline-flex px-2 py-1 text-xs font-medium rounded-full ${
                           transaction.status === 'repaid' 
@@ -443,28 +330,18 @@ export default function BorrowerDashboard() {
                         <h4 className="text-sm font-medium text-gray-700 mb-2">Repayments</h4>
                         <div className="space-y-2">
                           {transactionRepayments.map((repayment) => (
-                            <div key={repayment.id} className="flex justify-between items-center text-sm">
-                              <div className="flex items-center">
+                            <div key={repayment.id} className="flex flex-col sm:flex-row justify-between items-start sm:items-center text-sm space-y-1 sm:space-y-0">
+                              <div className="flex items-center min-w-0 flex-1">
                                 <CheckCircle 
                                   size={14} 
-                                  className={`mr-2 ${repayment.confirmedByLender ? 'text-success-600' : 'text-gray-400'}`} 
+                                  className="text-success-600 mr-2 flex-shrink-0" 
                                 />
-                                <span className={repayment.confirmedByLender ? 'text-gray-900' : 'text-gray-500'}>
-                                  ₹{repayment.amount.toLocaleString()} - {repayment.method}
+                                <span className="text-gray-600 truncate">
+                                  {repayment.date instanceof Date ? repayment.date.toLocaleDateString() : new Date(repayment.date).toLocaleDateString()}
                                 </span>
-                                {repayment.notes && (
-                                  <span className="text-gray-500 ml-2">({repayment.notes})</span>
-                                )}
                               </div>
-                              <div className="flex items-center">
-                                                               <span className="text-gray-500 mr-2">
-                                 {repayment.date instanceof Date ? repayment.date.toLocaleDateString() : new Date(repayment.date).toLocaleDateString()}
-                               </span>
-                                {repayment.confirmedByLender ? (
-                                  <span className="text-success-600 text-xs">Confirmed</span>
-                                ) : (
-                                  <span className="text-warning-600 text-xs">Pending</span>
-                                )}
+                              <div className="text-left sm:text-right w-full sm:w-auto">
+                                <span className="font-medium text-gray-900">₹{repayment.amount.toLocaleString()}</span>
                               </div>
                             </div>
                           ))}
@@ -473,15 +350,17 @@ export default function BorrowerDashboard() {
                     )}
 
                     {remainingAmount > 0 && (
-                      <button
-                        onClick={() => {
-                          setSelectedTransaction(transaction);
-                          setShowRepaymentModal(true);
-                        }}
-                        className="mt-3 btn-primary text-sm"
-                      >
-                        Record Repayment
-                      </button>
+                      <div className="mt-3 pt-3 border-t border-gray-200">
+                        <button
+                          onClick={() => {
+                            setSelectedTransaction(transaction);
+                            setShowRepaymentModal(true);
+                          }}
+                          className="btn-primary w-full sm:w-auto"
+                        >
+                          Record Repayment
+                        </button>
+                      </div>
                     )}
                   </div>
                 );
@@ -568,7 +447,7 @@ function RepaymentModal({
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-      <div className="bg-white rounded-lg max-w-md w-full p-6">
+      <div className="bg-white rounded-lg max-w-md w-full p-4 sm:p-6 mx-4 max-h-[90vh] overflow-y-auto">
         <h2 className="text-lg font-semibold text-gray-900 mb-4">Record Repayment</h2>
         <div className="mb-4 p-3 bg-gray-50 rounded-lg">
           <p className="text-sm text-gray-600">Transaction: {transaction.description}</p>
@@ -613,7 +492,7 @@ function RepaymentModal({
               placeholder="e.g., UPI ID, transaction reference, etc."
             />
           </div>
-          <div className="flex space-x-3 pt-4">
+          <div className="flex flex-col sm:flex-row space-y-3 sm:space-y-0 sm:space-x-3 pt-4">
             <button
               type="button"
               onClick={onClose}
